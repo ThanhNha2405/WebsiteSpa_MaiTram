@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ service.name }} | Mai Trâm Spa</title>
+    <link rel="stylesheet" href="{% static 'css/see_service.css' %}?v=2">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="header">
+            <a class="logo" href="{% url 'see_service' %}">
+                <h1>MAI TRÂM</h1>
+                <span>Beauty &amp; Spa</span>
+            </a>
+
+            <nav class="nav">
+                <a class="active" href="{% url 'see_service' %}">Dịch vụ</a>
+                <a href="{% url 'customer_consultation' %}">Tư vấn</a>
+                <a href="{% url 'public_review_page' %}">Đánh giá</a>
+                {% if request.user.is_authenticated %}
+                    {% if request.user.is_staff %}
+                    <a href="{% url 'service_dashboard' %}">Tài khoản</a>
+                    {% else %}
+                    <a href="{% url 'customer_account' %}">Tài khoản</a>
+                    {% endif %}
+                {% else %}
+                <a href="{% url 'user_login' %}">Tài khoản</a>
+                {% endif %}
+            </nav>
+
+            {% if request.user.is_authenticated and not request.user.is_staff %}
+            <a class="btn-book" href="{% url 'booking' %}">Đặt lịch hẹn</a>
+            {% else %}
+            <a class="btn-book" href="{% url 'user_login' %}">Đăng nhập đặt lịch</a>
+            {% endif %}
+        </header>
+
+        <main class="main-content detail-main">
+            <section class="detail-hero">
+                <img class="detail-image" src="{{ service.image_url }}" alt="{{ service.name }}">
+                <div class="detail-copy">
+                    <a class="back-link" href="{% url 'see_service' %}">&larr; Quay lại danh sách</a>
+                    <span class="detail-badge">{{ service.category_label }}</span>
+                    <h2>{{ service.name }}</h2>
+                    <p class="detail-description">{{ service.description }}</p>
+
+                    <div class="detail-meta">
+                        <div>
+                            <strong>{{ service.price_label }}đ</strong>
+                            <span>Giá dịch vụ</span>
+                        </div>
+                        <div>
+                            <strong>{{ service.duration_minutes }} phút</strong>
+                            <span>Thời lượng</span>
+                        </div>
+                        <div>
+                            <strong>{{ service.rating }}</strong>
+                            <span>Đánh giá</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-actions">
+                        {% if request.user.is_authenticated and not request.user.is_staff %}
+                        <a class="btn-book" href="{% url 'booking' %}">Đặt lịch ngay</a>
+                        {% else %}
+                        <a class="btn-book" href="{% url 'user_login' %}">Đăng nhập để đặt lịch</a>
+                        {% endif %}
+                        <a class="secondary-link" href="{% url 'customer_consultation' %}">Nhận tư vấn</a>
+                    </div>
+                </div>
+            </section>
+
+            {% if related_services %}
+            <section class="related-section">
+                <div class="section-heading">
+                    <h3>Dịch vụ liên quan</h3>
+                    <a href="{% url 'see_service' %}">Xem tất cả</a>
+                </div>
+                <div class="services compact-services">
+                    {% for item in related_services %}
+                    <article class="card" data-category="{{ item.category }}" data-price="{{ item.price }}" data-name="{{ item.name }}">
+                        <img src="{{ item.image_url }}" alt="{{ item.name }}">
+                        <div class="card-body">
+                            <div class="card-head">
+                                <h3>{{ item.name }}</h3>
+                                <span class="rating">&#9733; {{ item.rating }}</span>
+                            </div>
+                            <p class="description">{{ item.short_description }}</p>
+                            <div class="meta">
+                                <span>{{ item.duration_minutes }} phút</span>
+                            </div>
+                            <div class="card-footer">
+                                <strong>Từ {{ item.price_label }}đ</strong>
+                                <a href="{% url 'service_detail' item.slug %}">Xem chi tiết <span>&rarr;</span></a>
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </main>
+        {% if related_services %}
+            <section class="related-section">
+                <!-- ... (Đoạn Dịch vụ liên quan của bà giữ nguyên nghen) ... -->
+                <div class="section-heading">
+                    <h3>Dịch vụ liên quan</h3>
+                    <a href="{% url 'see_service' %}">Xem tất cả</a>
+                </div>
+                <div class="services compact-services">
+                    {% for item in related_services %}
+                    <!-- ... -->
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </main> <!-- TÌM ĐÚNG THẺ ĐÓNG NÀY NÈ -->
+
+        <!-- ============================================== -->
+        <!-- BẮT ĐẦU DÁN FOOTER VÀO ĐÂY -->
+        <!-- ============================================== -->
+        <footer class="footer">
+            <section class="footer-col intro">
+                <h3>Mai Trâm Spa</h3>
+                <p>Nơi vẻ đẹp thăng hoa - Chăm sóc sắc đẹp toàn diện với công nghệ hiện đại và đội ngũ chuyên gia hàng đầu.</p>
+                <div class="socials">
+                    <a href="#" aria-label="Facebook">f</a>
+                    <a href="#" aria-label="Instagram">ig</a>
+                    <a href="#" aria-label="Twitter">x</a>
+                </div>
+            </section>
+
+            <section class="footer-col">
+                <h3>Dịch vụ</h3>
+                <p>Chăm sóc da mặt</p>
+                <p>Massage body</p>
+                <p>Triệt lông</p>
+                <p>Điều trị mụn</p>
+                <p>Tắm trắng</p>
+            </section>
+
+            <section class="footer-col">
+                <h3>Về chúng tôi</h3>
+                <p>Giới thiệu</p>
+                <p>Đội ngũ</p>
+                <p>Tin tức</p>
+                <p>Liên hệ</p>
+                <p>Tuyển dụng</p>
+            </section>
+
+            <section class="footer-col">
+                <h3>Liên hệ</h3>
+                <p>📍 104/7 Lê Đình Lý, Thanh Khê, Đà Nẵng</p>
+                <p>📞 0901 234 589</p>
+                <p>✉️ info@maitram.spa</p>
+            </section>
+        </footer>
+        <!-- ============================================== -->
+        <!-- KẾT THÚC FOOTER -->
+        <!-- ============================================== -->
+
+    </div> <!-- Đây là thẻ đóng của <div class="page-shell"> -->
+</body>
+</html>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,197 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý dịch vụ | MAI TRÂM Beauty &amp; Spa</title>
+    <link rel="stylesheet" href="{% static 'css/service-dashboard.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'css/dashboard-topnav-footer.css' %}?v=1">
+</head>
+<body>
+    <div class="app-shell">
+        {% include 'includes/manager_nav.html' %}
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="heading-card">
+                    <div>
+                        <h2>Quản lý danh sách dịch vụ</h2>
+                        <p>Xem, thêm, sửa và cập nhật thông tin các dịch vụ</p>
+                    </div>
+                    <button class="primary-btn" data-modal-target="add-service-modal">+ Thêm dịch vụ</button>
+                </div>
+            </header>
+
+            <section class="table-card">
+                <table class="service-table">
+                    <thead>
+                        <tr>
+                            <th>Tên dịch vụ</th>
+                            <th>Mô tả ngắn</th>
+                            <th>Giá</th>
+                            <th>Trạng Thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="service-table-body">
+                        {% for service in services %}
+                        <tr data-service-id="{{ service.id }}">
+                            <td>
+                                <div class="service-cell">
+                                    <div class="service-thumb {{ service.image_class }}">
+                                        {% if service.image_url %}
+                                        <img src="{{ service.image_url.url }}" alt="{{ service.name }}" width="42" height="42" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.onerror=null;this.src='{% static 'images/service-fallback.svg' %}';">
+                                        {% endif %}
+                                    </div>
+                                    <span class="js-service-name">{{ service.name }}</span>
+                                </div>
+                            </td>
+                            <td class="js-service-desc">{{ service.description }}</td>
+                            <td class="js-service-price" data-raw-price="{{ service.raw_price }}">{{ service.price }}</td>
+                            <td><span class="status-pill">{{ service.get_status_display }}</span></td>
+                            <td>
+                                <div class="action-group">
+                                    <button class="icon-btn edit-trigger" data-id="{{ service.id }}" data-modal-target="edit-service-modal" aria-label="Sửa">
+                                        <span class="pencil-icon" aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </main>
+
+        <footer class="dashboard-footer">
+            <section class="footer-col intro">
+                <h3>Mai Trâm Spa</h3>
+                <p>Nơi vẻ đẹp thăng hoa - Chăm sóc sắc đẹp toàn diện với công nghệ hiện đại và đội ngũ chuyên gia hàng đầu.</p>
+                <div class="socials">
+                    <a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="Tumblr">t</a>
+                </div>
+            </section>
+            <section class="footer-col">
+                <h3>Dịch vụ</h3>
+                <p>Chăm sóc da mặt</p><p>Massage body</p><p>Triệt lông</p><p>Điều trị mụn</p><p>Tắm trắng</p>
+            </section>
+            <section class="footer-col">
+                <h3>Về chúng tôi</h3>
+                <p>Giới thiệu</p><p>Đội ngũ</p><p>Tin tức</p><p>Liên hệ</p><p>Tuyển dụng</p>
+            </section>
+            <section class="footer-col">
+                <h3>Liên hệ</h3>
+                <p>104/7 Lê Đình Lý, Thanh Khê, Đà Nẵng</p><p>0901 234 589</p><p>info@maitram.spa</p>
+            </section>
+        </footer>
+    </div>
+
+    <div class="backdrop hidden" data-backdrop></div>
+
+    <section class="modal hidden modal-large" id="add-service-modal" aria-hidden="true">
+        <div class="modal-panel">
+            <h3>Thêm Dịch Vụ</h3>
+            <form id="add-service-form" class="service-form" data-form-type="add-service" enctype="multipart/form-data">
+                {% csrf_token %}
+                <label><span>Tên dịch vụ</span><input type="text" name="name" placeholder="VD: Peel da thanh lọc"></label>
+                <label><span>Mô tả</span><textarea name="description" rows="5" placeholder="Mô tả chi tiết về dịch vụ..."></textarea></label>
+                <label class="short-field"><span>Giá thực hiện (VND)</span><input type="text" name="price" placeholder="VD: 900.000"></label>
+                <div class="upload-box">
+                    <span>Hình ảnh dịch vụ</span>
+                    <input class="upload-input" id="add-service-image" type="file" name="image" accept="image/png,image/jpeg,image/webp" hidden>
+                    <label class="upload-dropzone" for="add-service-image">
+                        <div class="upload-icon" aria-hidden="true"><span class="upload-plus"></span></div>
+                        <div class="upload-copy">
+                            <strong>Thêm ảnh vào</strong>
+                            <p>Nhấp để chọn ảnh thật<br>PNG, JPG hoặc WEBP (tối đa 5MB)</p>
+                            <span class="upload-file-name" data-file-name>Chưa chọn tệp nào</span>
+                        </div>
+                        <div class="upload-preview hidden" data-upload-preview><img src="" alt="Xem trước ảnh dịch vụ"></div>
+                    </label>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-btn" data-close-modal>Hủy</button>
+                    <button type="submit" class="primary-btn">Lưu Dịch Vụ</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="modal hidden modal-large" id="edit-service-modal" aria-hidden="true">
+        <div class="modal-panel">
+            <h3>Sửa Thông Tin Dịch Vụ</h3>
+            <form id="edit-service-form" class="service-form" data-form-type="edit-service" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="service_id" id="edit-service-id">
+                <label><span>Tên dịch vụ</span><input type="text" name="name"></label>
+                <label><span>Mô tả</span><textarea name="description" rows="5"></textarea></label>
+                <label class="short-field"><span>Giá thực hiện (VND)</span><input type="text" name="price"></label>
+                <div class="upload-box">
+                    <span>Hình ảnh dịch vụ</span>
+                    <input class="upload-input" id="edit-service-image" type="file" name="image" accept="image/png,image/jpeg,image/webp" hidden>
+                    <label class="upload-dropzone" for="edit-service-image">
+                        <div class="upload-icon" aria-hidden="true"><span class="upload-plus"></span></div>
+                        <div class="upload-copy">
+                            <strong>Thêm ảnh vào</strong>
+                            <p>Nhấp để chọn ảnh thật<br>PNG, JPG hoặc WEBP (tối đa 5MB)</p>
+                            <span class="upload-file-name" data-file-name>Chưa chọn tệp nào</span>
+                        </div>
+                        <div class="upload-preview hidden" data-upload-preview><img src="" alt="Xem trước ảnh dịch vụ"></div>
+                    </label>
+                </div>
+                <div class="modal-actions three-actions">
+                    <button type="button" class="primary-btn muted" data-modal-target="update-price-modal">Cập nhật giá</button>
+                    <button type="button" class="secondary-btn" data-close-modal>Hủy</button>
+                    <button type="submit" class="primary-btn">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="modal hidden modal-small" id="update-price-modal" aria-hidden="true">
+        <div class="modal-panel compact">
+            <h3>Cập Nhật Giá</h3>
+            <form id="update-price-form" class="service-form compact-form" data-form-type="update-price">
+                {% csrf_token %}
+                <input type="hidden" name="service_id" id="update-price-id">
+                <label><span>Giá hiện tại</span><input type="text" name="current_price" readonly></label>
+                <label><span>Giá mới</span><input type="text" name="new_price" required></label>
+                <label><span>Ngày bắt đầu</span><div class="date-input"><input type="text" value="" readonly><span>CAL</span></div></label>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-btn" data-close-modal>Hủy</button>
+                    <button type="submit" class="primary-btn">Cập Nhật</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Các Modal Cảnh báo (Giữ nguyên) -->
+    <section class="modal hidden modal-alert" id="error-empty-name" aria-hidden="true"><div class="modal-panel alert-panel"><div class="alert-icon">!</div><p>Tên dịch vụ còn trống.</p><button type="button" class="primary-btn" data-close-modal>Đóng</button></div></section>
+    <section class="modal hidden modal-alert" id="error-empty-description" aria-hidden="true"><div class="modal-panel alert-panel"><div class="alert-icon">!</div><p>Mô tả còn trống.</p><button type="button" class="primary-btn" data-close-modal>Đóng</button></div></section>
+    <section class="modal hidden modal-alert" id="error-invalid-price" aria-hidden="true"><div class="modal-panel alert-panel"><div class="alert-icon">!</div><p>Giá dịch vụ phải lớn hơn 0.</p><button type="button" class="primary-btn" data-close-modal>Đóng</button></div></section>
+    <section class="modal hidden modal-alert" id="error-duplicate-service" aria-hidden="true"><div class="modal-panel alert-panel"><div class="alert-icon">!</div><p>Dịch vụ đã tồn tại !</p><button type="button" class="primary-btn" data-close-modal>Đóng</button></div></section>
+    <section class="modal hidden modal-alert" id="error-invalid-image-type" aria-hidden="true"><div class="modal-panel alert-panel"><div class="alert-icon">!</div><p>Hình ảnh không đúng định dạng !</p><button type="button" class="primary-btn" data-close-modal>Đóng</button></div></section>
+    <section class="modal hidden modal-alert" id="error-image-too-large" aria-hidden="true"><div class="modal-panel alert-panel"><div class="alert-icon">!</div><p>Hình ảnh vượt quá dung lượng !</p><button type="button" class="primary-btn" data-close-modal>Đóng</button></div></section>
+    <section class="modal hidden modal-alert" id="error-empty-list" aria-hidden="true"><div class="modal-panel alert-panel"><div class="alert-icon">!</div><p>Thao tác thất bại. Vui lòng thử lại.</p><button type="button" class="primary-btn" data-close-modal>Đóng</button></div></section>
+    <section class="modal hidden modal-alert" id="success-save-service" aria-hidden="true"><div class="modal-panel alert-panel success-panel"><div class="success-icon"></div><p>Lưu thành công!</p><button type="button" class="primary-btn" data-close-modal>Đóng</button></div></section>
+
+    <script src="{% static 'js/service-dashboard.js' %}?v=7"></script>
+<!-- Tìm đoạn vòng lặp hiển thị danh sách -->
+{% for conv in conversations %}
+    <!-- Bọc toàn bộ cái card vào thẻ a -->
+    <a href="{% url 'consultation_detail' conv.id %}" class="consultation-card-link" style="text-decoration: none; color: inherit; display: block;">
+        <article class="consultation-item-card">
+            <div class="conversation-avatar {{ conv.avatar_class }}"></div>
+            <div class="conversation-info">
+                <div class="conversation-header">
+                    <h4>{{ conv.name }}</h4>
+                    <span class="time">{{ conv.time }}</span>
+                </div>
+                <p class="last-message">{{ conv.last_message }}</p>
+            </div>
+        </article>
+    </a>
+{% endfor %}
+</body>
+</html>

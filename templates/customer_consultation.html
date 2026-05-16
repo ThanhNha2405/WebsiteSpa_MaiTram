@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tư vấn | Mai Trâm Spa</title>
+    <link rel="stylesheet" href="{% static 'css/customer-consultation.css' %}?v=2">
+</head>
+<body>
+{% include 'includes/customer_navbar.html' %}
+    <div class="consultation-page">
+        <main class="consultation-main">
+            <section class="faq-board">
+                <!-- GIỮ NGUYÊN FAQ CỦA BẠN -->
+                {% for item in faq_items %}
+                <article class="faq-row faq-item">
+                    <div class="faq-question faq-toggle">{{ item.question }}</div>
+                    <div class="faq-answer">{{ item.answer }}</div>
+                </article>
+                {% endfor %}
+
+                <article class="faq-row faq-item">
+                    <div class="faq-question faq-toggle">Da nhạy cảm có thể làm liệu trình massage hoặc chăm sóc mặt không?</div>
+                    <div class="faq-answer">Dạ hoàn toàn được ạ! Tại Mai Trâm Spa, chúng tôi có các sản phẩm chuyên biệt dành riêng cho da nhạy cảm.</div>
+                </article>
+
+                <article class="faq-row faq-item">
+                    <div class="faq-question faq-toggle">Liệu trình làm trắng da có an toàn cho da nhạy cảm không?</div>
+                    <div class="faq-answer">Các liệu trình tắm trắng tại Spa sử dụng thảo mộc và phi thuyền hồng ngoại hiện đại, không lột tẩy.</div>
+                </article>
+
+                <article class="faq-row faq-item">
+                    <div class="faq-question faq-toggle">Sau khi lăn kim hoặc peel da, tôi cần bao lâu để da phục hồi hoàn toàn?</div>
+                    <div class="faq-answer">Thông thường da sẽ phục hồi sau 5-7 ngày.</div>
+                </article>
+            </section>
+        </main>
+
+        <!-- NÚT HỒNG FAB -->
+        <button class="chat-fab" type="button" id="openChatBtn">
+            <span class="chat-fab-icon"></span>
+        </button>
+
+        <!-- KHUNG CHAT WIDGET -->
+        <section class="chat-widget hidden" id="chatWidget">
+            <header class="chat-header">
+                <div class="chat-agent"><strong>Mai Trâm Spa</strong></div>
+                <button type="button" id="closeChatBtn">×</button>
+            </header>
+            <div class="chat-body chat-thread" id="chatThread">
+                <div class="chat-time" data-chat-empty-warning>Đang kết nối...</div>
+            </div>
+            <form class="chat-input-row" data-form-type="consultation-send">
+                {% csrf_token %}
+                <div class="input-wrapper">
+                    <input type="text" name="message" placeholder="Nhập tin nhắn..." required>
+                    <button type="submit">Gửi</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <script>
+        const roomId = "{{ room_id }}";
+        const userId = "{{ request.user.id }}";
+    </script>
+    <script src="{% static 'js/customer-consultation.js' %}?v=10"></script>
+<footer class="footer">
+            <section class="footer-col intro">
+                <h3>Mai Trâm Spa</h3>
+                <p>Nơi vẻ đẹp thăng hoa với các liệu trình chăm sóc da, body và triệt lông theo quy trình chuyên nghiệp.</p>
+                <div class="socials">
+                    <a href="#" aria-label="Facebook">f</a>
+                    <a href="#" aria-label="Instagram">ig</a>
+                    <a href="#" aria-label="Twitter">x</a>
+                </div>
+            </section>
+
+            <section class="footer-col">
+                <h3>Dịch vụ</h3>
+                <p>Chăm sóc da mặt</p>
+                <p>Massage body</p>
+                <p>Triệt lông</p>
+                <p>Điều trị mụn</p>
+                <p>Xông hơi</p>
+            </section>
+
+            <section class="footer-col">
+                <h3>Về chúng tôi</h3>
+                <p>Giới thiệu</p>
+                <p>Đội ngũ</p>
+                <p>Tin tức</p>
+                <p>Liên hệ</p>
+                <p>Tuyển dụng</p>
+            </section>
+
+            <section class="footer-col">
+                <h3>Liên hệ</h3>
+                <p>104/7 Lê Đình Lý, Thanh Khê, Đà Nẵng</p>
+                <p>0901 234 589</p>
+                <p>info@maitram.spa</p>
+            </section>
+        </footer>
+</body>
+</html>

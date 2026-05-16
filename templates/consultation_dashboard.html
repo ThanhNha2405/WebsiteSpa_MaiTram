@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý tư vấn khách hàng | MAI TRÂM Beauty &amp; Spa</title>
+    <link rel="stylesheet" href="{% static 'css/service-dashboard.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'css/dashboard-topnav-footer.css' %}?v=1">
+    <style>
+        /* Thêm một chút style để phần in đậm rõ ràng hơn */
+        .consultation-item-card.unread {
+            background-color: #fff9fa;
+            border-left: 4px solid #ff4d85;
+        }
+        .last-message {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        {% include 'includes/manager_nav.html' %}
+
+        <main class="main-content">
+            <header class="topbar">
+                <div class="heading-card">
+                    <div>
+                        <h2>Quản lý phản hồi</h2>
+                        <p>Phản hồi đánh giá và tư vấn cho khách hàng</p>
+                    </div>
+                </div>
+            </header>
+
+            <section class="consultation-shell">
+                <!-- Thanh tìm kiếm -->
+                <form class="consultation-search" method="get">
+                    <span class="consultation-search-icon" aria-hidden="true"></span>
+                    <input type="text" name="q" value="{{ search }}" placeholder="Tìm kiếm khách hàng...">
+                </form>
+
+                {% if conversations %}
+                <div class="conversation-list">
+                    {% for conv in conversations %}
+                    <a href="{% url 'consultation_detail' conv.id %}" style="text-decoration: none; color: inherit; display: block; margin-bottom: 10px;">
+                        <!-- Thêm class 'unread' nếu là tin nhắn mới để đổi màu nền nếu cần -->
+                        <article class="consultation-item-card {% if conv.is_new %}unread{% endif %}" style="display: flex; align-items: center; padding: 15px; border-radius: 8px; transition: background 0.3s;">
+                            <div class="conversation-avatar {{ conv.avatar_class }}"></div>
+
+                            <div class="conversation-info" style="flex: 1; margin-left: 15px;">
+                                <div class="conversation-header" style="display: flex; justify-content: space-between; align-items: center;">
+                                    <!-- Tên khách hàng: In đậm nếu chưa rep (is_new = True) -->
+                                    <h4 style="margin: 0; font-size: 1.1rem; {% if conv.is_new %}font-weight: 800; color: #000;{% else %}font-weight: 500; color: #555;{% endif %}">
+                                        {{ conv.name }}
+                                    </h4>
+                                    <span class="time" style="font-size: 0.85rem; color: #888;">{{ conv.time }}</span>
+                                </div>
+
+                                <!-- Nội dung tin nhắn cuối: In đậm nếu chưa rep -->
+                                <p class="last-message" style="margin: 5px 0 0 0; font-size: 0.95rem; {% if conv.is_new %}font-weight: 600; color: #333;{% else %}font-weight: 400; color: #777;{% endif %}">
+                                    {{ conv.last_message }}
+                                </p>
+                            </div>
+                        </article>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="consultation-empty-state" style="text-align: center; padding: 40px; color: #888;">
+                    <p>Chưa có yêu cầu tư vấn nào!</p>
+                </div>
+                {% endif %}
+            </section>
+        </main>
+
+        <footer class="dashboard-footer">
+            <section class="footer-col intro">
+                <h3>Mai Trâm Spa</h3>
+                <p>Nơi vẻ đẹp thăng hoa - Chăm sóc sắc đẹp toàn diện với công nghệ hiện đại và đội ngũ chuyên gia hàng đầu.</p>
+                <div class="socials">
+                    <a href="#" aria-label="Facebook">f</a>
+                    <a href="#" aria-label="Instagram">ig</a>
+                    <a href="#" aria-label="Tumblr">t</a>
+                </div>
+            </section>
+
+            <section class="footer-col">
+                <h3>Dịch vụ</h3>
+                <p>Chăm sóc da mặt</p>
+                <p>Massage body</p>
+                <p>Triệt lông</p>
+                <p>Điều trị mụn</p>
+                <p>Tắm trắng</p>
+            </section>
+
+            <section class="footer-col">
+                <h3>Về chúng tôi</h3>
+                <p>Giới thiệu</p>
+                <p>Đội ngũ</p>
+                <p>Tin tức</p>
+                <p>Liên hệ</p>
+                <p>Tuyển dụng</p>
+            </section>
+
+            <section class="footer-col">
+                <h3>Liên hệ</h3>
+                <p>104/7 Lê Đình Lý, Thanh Khê, Đà Nẵng</p>
+                <p>0901 234 589</p>
+                <p>info@maitram.spa</p>
+            </section>
+        </footer>
+    </div>
+</body>
+</html>
